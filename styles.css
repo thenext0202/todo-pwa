@@ -1,0 +1,404 @@
+/* ───────────────────────────────────────────────────────────
+   [화] 스타일 — 반응형 · 명품(luxury) 다크 테마 · 마이크로 애니메이션
+   팔레트: 딥 차콜 배경 + 샴페인 골드 강조 + 프로스티드 글래스 카드
+   ─────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* 배경/표면 */
+  --bg-1: #0a0a0d;
+  --bg-2: #111118;
+  --card: rgba(255, 255, 255, 0.045);
+  --card-hover: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  /* 강조: 샴페인 골드 */
+  --gold-1: #e8cfa0;
+  --gold-2: #c79a54;
+  --gold-soft: rgba(213, 175, 122, 0.16);
+  /* 텍스트 */
+  --text: #f4f1ea;
+  --muted: #8b8a93;
+  /* 그림자 */
+  --shadow: 0 18px 50px -22px rgba(0, 0, 0, 0.9);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* 부드러운 감속 */
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Segoe UI", -apple-system, "Malgun Gothic", system-ui, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(199, 154, 84, 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(124, 92, 168, 0.08), transparent 55%),
+    linear-gradient(160deg, var(--bg-2), var(--bg-1) 70%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 모바일 우선: 한 페이지 카드 */
+.app {
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding: 32px 18px calc(40px + env(safe-area-inset-bottom));
+}
+
+/* ── 헤더 ── */
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+.top h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, #fffaf0, var(--gold-1) 55%, var(--gold-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.count {
+  color: var(--gold-1);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  white-space: nowrap;
+}
+
+/* ── 입력 행 ── */
+.input-row { display: flex; gap: 10px; margin-bottom: 22px; }
+#input {
+  flex: 1; min-height: 52px; padding: 0 16px; font-size: 16px;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
+}
+#input::placeholder { color: var(--muted); }
+#input:focus {
+  outline: none;
+  border-color: var(--line-strong);
+  background: var(--card-hover);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+.add {
+  min-height: 52px; padding: 0 22px; font-size: 16px; font-weight: 700;
+  letter-spacing: 0.01em;
+  border: none; border-radius: 14px; cursor: pointer;
+  color: #20160a;
+  background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+  box-shadow: 0 8px 22px -8px rgba(199, 154, 84, 0.6);
+  transition: transform 0.18s var(--ease), box-shadow 0.25s var(--ease), filter 0.2s var(--ease);
+}
+.add:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 12px 26px -8px rgba(199, 154, 84, 0.7); }
+.add:active { transform: translateY(1px) scale(0.98); }
+
+/* ── 목록 ── */
+/* 회전 글로우용 각도 변수 (부드러운 회전 애니메이션) */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.item {
+  position: relative; isolation: isolate;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease),
+              transform 0.25s var(--ease), box-shadow 0.3s var(--ease);
+  will-change: transform, opacity;
+}
+/* 커서를 올리면 골드 글로우가 테두리를 빙글빙글 돈다 */
+.item::after {
+  content: "";
+  position: absolute; inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0%, var(--gold-2) 12%, var(--gold-1) 20%,
+    #fff7e8 25%, var(--gold-1) 30%, transparent 42%, transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+.item:hover {
+  background: var(--card-hover);
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 50px -22px rgba(0, 0, 0, 0.9), 0 0 24px -6px rgba(213, 175, 122, 0.25);
+}
+.item:hover::after { opacity: 1; animation: spin 2.4s linear infinite; }
+.item.done { opacity: 0.62; }
+
+.chk { display: flex; align-items: center; gap: 14px; flex: 1; cursor: pointer; min-width: 0; }
+
+/* 커스텀 체크박스: 골드 원 + 체크 표시 */
+.chk input,
+.toggle {
+  appearance: none; -webkit-appearance: none;
+  width: 26px; height: 26px; flex-shrink: 0;
+  border: 1.6px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.toggle:hover { border-color: var(--gold-1); }
+.toggle::after {
+  content: "";
+  position: absolute;
+  left: 9px; top: 5px;
+  width: 6px; height: 11px;
+  border: solid #20160a;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg) scale(0);
+  opacity: 0;
+  transition: transform 0.22s var(--ease), opacity 0.18s var(--ease);
+}
+.toggle:checked {
+  background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+  border-color: transparent;
+  box-shadow: 0 4px 12px -4px rgba(199, 154, 84, 0.7);
+}
+.toggle:checked::after { transform: rotate(45deg) scale(1); opacity: 1; }
+
+.text {
+  font-size: 16px; line-height: 1.45; word-break: break-word;
+  transition: color 0.3s var(--ease);
+  position: relative;
+}
+/* 취소선을 0→100%로 그려지게 (전환 애니메이션) */
+.text::before {
+  content: ""; position: absolute; left: 0; top: 52%;
+  width: 100%; height: 1.5px; background: var(--muted);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.32s var(--ease);
+}
+.item.done .text { color: var(--muted); }
+.item.done .text::before { transform: scaleX(1); }
+
+/* 삭제 버튼: 대비 강한 빨강 ✕ — 한눈에 보이게 */
+.del {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; line-height: 1;
+  cursor: pointer; border-radius: 10px;
+  width: 32px; height: 32px; flex-shrink: 0;
+  color: #ff6b6b;
+  background: rgba(255, 80, 80, 0.12);
+  border: 1px solid rgba(255, 80, 80, 0.35);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease),
+              border-color 0.2s var(--ease), transform 0.15s var(--ease), box-shadow 0.2s var(--ease);
+}
+.del:hover {
+  color: #fff;
+  background: #f43f3f;
+  border-color: #f43f3f;
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px -4px rgba(244, 63, 63, 0.6);
+}
+.del:active { transform: scale(0.92); }
+
+.empty {
+  text-align: center; color: var(--muted); margin-top: 56px; font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+/* 전부 완료 축하 배너 */
+.celebrate {
+  margin-top: 28px;
+  text-align: center;
+  padding: 26px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 100% at 50% 0%, var(--gold-soft), transparent 70%),
+    var(--card);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 40px -12px rgba(213, 175, 122, 0.4);
+  animation: celebrateIn 0.55s var(--ease) both;
+}
+.celebrate-emoji { display: block; font-size: 40px; animation: bob 2.6s var(--ease) infinite; }
+.celebrate strong {
+  display: block; margin-top: 8px;
+  font-size: 26px; font-weight: 800; letter-spacing: 0.01em;
+  background: linear-gradient(120deg, #fffaf0, var(--gold-1) 55%, var(--gold-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.celebrate small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+@keyframes celebrateIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+
+/* 글로우 회전 */
+@keyframes spin { to { --angle: 360deg; } }
+
+/* ───────────── 달력 ───────────── */
+.calendar {
+  margin-top: 28px;
+  padding: 18px 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+.cal-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 14px; padding: 0 2px;
+}
+.cal-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.cal-streak {
+  font-size: 12px; font-weight: 700; color: var(--gold-1);
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--gold-soft); border: 1px solid var(--line);
+}
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+}
+.cal-week span {
+  text-align: center; font-size: 12px; font-weight: 600;
+  color: var(--muted); padding-bottom: 6px;
+}
+.cal-week span:first-child { color: #ff8b8b; } /* 일요일 */
+.cal-week span:last-child  { color: #8bb8ff; } /* 토요일 */
+
+.cal-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.cal-empty { border: none; }
+.cal-num { font-size: 13px; font-weight: 600; color: var(--muted); transition: color 0.2s var(--ease); }
+
+/* 오늘 칸 강조 */
+.cal-cell.today { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.04); }
+.cal-cell.today .cal-num { color: var(--text); }
+
+/* 완벽한 날: 날짜는 흐려지고 골드 도장이 찍힘 */
+.cal-cell.perfect .cal-num { opacity: 0.28; }
+.cal-stamp {
+  position: absolute;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--gold-2);
+  border: 2px solid var(--gold-2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 207, 160, 0.22), transparent 70%);
+  box-shadow: inset 0 0 0 1.5px rgba(232, 207, 160, 0.5), 0 2px 8px -2px rgba(199, 154, 84, 0.5);
+  transform: rotate(-14deg);
+}
+/* 도장 쾅! — 위에서 크게 떨어져 박히는 모션 */
+.cal-cell.stamping .cal-stamp { animation: stampDrop 0.5s var(--ease) both; }
+.cal-cell.stamping { animation: stampShake 0.5s var(--ease) both; }
+
+@keyframes stampDrop {
+  0%   { transform: rotate(-14deg) scale(2.8); opacity: 0; }
+  55%  { transform: rotate(-14deg) scale(0.82); opacity: 1; }
+  72%  { transform: rotate(-14deg) scale(1.08); }
+  100% { transform: rotate(-14deg) scale(1); opacity: 1; }
+}
+@keyframes stampShake {
+  0%, 45% { transform: translate(0, 0); }
+  56% { transform: translate(0, 1.5px) scale(1.04); }
+  70% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ───────────── 애니메이션 ───────────── */
+/* 새 항목 등장 (app.js가 .entering 부여) */
+@keyframes itemIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.item.entering { animation: itemIn 0.42s var(--ease) both; }
+
+/* 삭제 퇴장 (app.js가 .leaving 부여 후 제거) */
+@keyframes itemOut {
+  from { opacity: 1; transform: translateX(0) scale(1); max-height: 80px; margin-bottom: 0; }
+  to   { opacity: 0; transform: translateX(40px) scale(0.92); max-height: 0; margin-bottom: -10px; padding-top: 0; padding-bottom: 0; }
+}
+.item.leaving {
+  animation: itemOut 0.34s var(--ease) both;
+  overflow: hidden; pointer-events: none;
+}
+
+/* 완료 토글 시 체크박스 팝 (app.js가 .flash 부여) */
+@keyframes pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+.item.flash .toggle { animation: pop 0.34s var(--ease); }
+
+/* 완료로 토글된 순간 취소선이 좌→우로 그려지게 */
+@keyframes strike {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.item.flash.done .text::before { animation: strike 0.34s var(--ease) both; }
+
+/* ───────────── 반응형 ───────────── */
+/* 태블릿 이상: 여백·타이포 확대, 카드 살짝 키움 */
+@media (min-width: 768px) {
+  .app { max-width: 600px; padding: 56px 28px 64px; }
+  .top { margin-bottom: 32px; }
+  .top h1 { font-size: 38px; }
+  .count { font-size: 14px; }
+  #input, .add { min-height: 56px; font-size: 17px; }
+  .item { padding: 16px 20px; }
+  .text { font-size: 17px; }
+}
+
+/* 데스크탑: 더 넓은 캔버스 + 살짝 큰 카드 간격 */
+@media (min-width: 1100px) {
+  .app { max-width: 680px; padding: 72px 32px 80px; }
+  .top h1 { font-size: 44px; }
+  .list { gap: 12px; }
+}
+
+/* 가로 모드(낮은 높이)에서 위쪽 여백 축소 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .app { padding-top: 18px; }
+  .top { margin-bottom: 14px; }
+}
+
+/* 접근성: 모션 최소화 선호 시 애니메이션 끔 */
+@media (prefers-reduced-motion: reduce) {
+  *, .item.entering, .item.leaving, .item.flash .toggle {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}
